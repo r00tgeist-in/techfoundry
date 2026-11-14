@@ -3,6 +3,7 @@ import Lenis from "lenis";
 import { AnimatePresence, motion } from "framer-motion";
 import { scrollBus } from "./lib/scroll";
 import { NavContext, useRouter } from "./lib/router";
+import { useAnimatedTitle } from "./hooks/useAnimatedTitle";
 import Cursor from "./components/Cursor";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
@@ -13,6 +14,7 @@ import Contact from "./pages/Contact";
 
 export default function App() {
   const nav = useRouter();
+  useAnimatedTitle(nav.route);
 
   useEffect(() => {
     const isTouchDevice = typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches;
