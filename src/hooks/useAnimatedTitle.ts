@@ -4,14 +4,14 @@ const ROUTE_PHRASES: Record<string, string[]> = {
   "/": [
     "techfoundry",
     "ideas. made. real.",
-    "aaryaman {founder}",
-    "nilay {founder}",
+    "based in india",
+    "tachfowndwy",
     "✦ techfoundry ✦",
     "india · 20.5937° n"
   ],
   "/about": [
     "techfoundry || the collective",
-    "02 || nilay mishra",
+    "youth led organization",
     "different minds. common ground.",
     "meet the team",
     "techfoundry · india"
