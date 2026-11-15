@@ -5,6 +5,7 @@ import { scrollBus } from "./lib/scroll";
 import { NavContext, useRouter } from "./lib/router";
 import { useAnimatedTitle } from "./hooks/useAnimatedTitle";
 import Cursor from "./components/Cursor";
+import RightClickMenu from "./components/RightClickMenu";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import Home from "./pages/Home";
@@ -47,6 +48,7 @@ export default function App() {
     <NavContext.Provider value={nav}>
       <div className="relative min-h-screen bg-transparent text-ink selection:bg-ink selection:text-paper">
         <Cursor />
+        <RightClickMenu />
         <div className="grain-overlay" aria-hidden="true" />
         <Navbar />
 

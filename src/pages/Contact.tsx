@@ -28,9 +28,9 @@ export default function Contact() {
     <div>
       {/* ── HERO ── */}
       <section className="px-6 pb-24 pt-48 md:px-12 md:pb-32 md:pt-64 relative overflow-hidden bg-transparent">
-         <motion.div 
-          initial={{ scale: 0.8, opacity: 0 }} 
-          animate={{ scale: 1, opacity: 0.05 }} 
+        <motion.div
+          initial={{ scale: 0.8, opacity: 0 }}
+          animate={{ scale: 1, opacity: 0.05 }}
           className="absolute inset-0 flex items-center justify-center pointer-events-none"
         >
           <span className="serif text-[50vw] leading-none text-ink select-none">HELLO</span>
@@ -38,14 +38,14 @@ export default function Contact() {
 
         <SectionLabel>03 — Get in touch</SectionLabel>
         <div className="mt-12 relative z-10">
-          <SplitTextReveal 
-            text="Everything starts" 
-            className="serif text-[clamp(3.5rem,10vw,12rem)] leading-[0.85] tracking-tighter text-ink" 
+          <SplitTextReveal
+            text="Everything starts"
+            className="serif text-[clamp(3.5rem,10vw,12rem)] leading-[0.85] tracking-tighter text-ink"
             delay={0.2}
           />
-          <SplitTextReveal 
-            text="with a hello." 
-            className="serif text-[clamp(3.5rem,10vw,12rem)] leading-[0.85] tracking-tighter text-ember md:ml-[10vw]" 
+          <SplitTextReveal
+            text="with a hello."
+            className="serif text-[clamp(3.5rem,10vw,12rem)] leading-[0.85] tracking-tighter text-ember md:ml-[10vw]"
             delay={0.4}
           />
         </div>
@@ -69,18 +69,10 @@ export default function Contact() {
               </div>
             </FadeIn>
 
-            <div className="grid gap-12 sm:grid-cols-2">
-              <FadeIn delay={0.7}>
-
-
-                  +91 92663 65400
-                </ULink>
-              </FadeIn>
-              <FadeIn delay={0.8}>
-                <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-ash mb-4">Base</p>
-                <p className="serif text-2xl text-ink">India</p>
-              </FadeIn>
-            </div>
+            <FadeIn delay={0.8}>
+              <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-ash mb-4">Base</p>
+              <p className="serif text-2xl text-ink">India</p>
+            </FadeIn>
 
             <FadeIn delay={0.9}>
               <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-ash mb-6">Elsewhere</p>
@@ -101,7 +93,7 @@ export default function Contact() {
                   className="bg-paper/70 backdrop-blur-xl border border-ink/10 p-8 md:p-16 shadow-2xl relative group rounded-xl"
                 >
                   <DrawingBorder />
-                  
+
                   <div className="grid gap-12 sm:grid-cols-2 mb-12">
                     <div className="relative">
                       <input
@@ -110,7 +102,7 @@ export default function Contact() {
                         placeholder="Your Name"
                         className="w-full bg-transparent border-b border-ink/20 py-4 serif text-2xl focus:border-ember focus:outline-none transition-colors placeholder:text-ink/40 text-ink"
                       />
-                      <motion.div 
+                      <motion.div
                         initial={{ scaleX: 0 }}
                         whileFocus={{ scaleX: 1 }}
                         className="absolute bottom-0 left-0 h-[2px] w-full bg-ember origin-left"
@@ -161,7 +153,7 @@ export default function Contact() {
                     type="submit"
                     className="w-full bg-ink text-paper p-8 flex items-center justify-between group overflow-hidden relative"
                   >
-                    <motion.div 
+                    <motion.div
                       className="absolute inset-0 bg-ember translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-in-out"
                     />
                     <span className="serif text-3xl relative z-10">Initialize Transmission</span>

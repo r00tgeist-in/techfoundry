@@ -105,7 +105,7 @@ export default function Cursor() {
 
   return (
     <div 
-      className={`pointer-events-none fixed inset-0 z-[500] overflow-hidden select-none transition-opacity duration-300 ${
+      className={`pointer-events-none fixed inset-0 z-[10000] overflow-hidden select-none transition-opacity duration-300 ${
         visible ? "opacity-100" : "opacity-0"
       }`}
     >
