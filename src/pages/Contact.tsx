@@ -71,8 +71,8 @@ export default function Contact() {
 
             <div className="grid gap-12 sm:grid-cols-2">
               <FadeIn delay={0.7}>
-                <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-ash mb-4">Phone</p>
-                <ULink href="tel:+919266365400" className="serif text-2xl text-ink">
+
+
                   +91 92663 65400
                 </ULink>
               </FadeIn>

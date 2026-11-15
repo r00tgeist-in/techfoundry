@@ -11,12 +11,7 @@ export default function Footer() {
               team@techfoundry.in
             </ULink>
           </div>
-          <div>
-            <p className="text-[12px] uppercase tracking-widest text-ash">Phone</p>
-            <ULink href="tel:+919266365400" className="mt-2 block text-ink">
-              +91 92663 65400
-            </ULink>
-          </div>
+          <div>          </div>
           <div>
             <p className="text-[12px] uppercase tracking-widest text-ash font-mono">Elsewhere</p>
             <div className="mt-2 flex flex-col gap-1.5">
