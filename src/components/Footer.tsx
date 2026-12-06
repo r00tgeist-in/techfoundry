@@ -33,7 +33,7 @@ export default function Footer() {
           <img 
             src="/images/techfoundry-logo.png" 
             alt="TechFoundry Emblem" 
-            className="h-12 md:h-16 w-auto object-contain brightness-0 opacity-15 mb-2 select-none pointer-events-none" 
+            className="h-16 md:h-20 w-auto object-contain brightness-0 opacity-15 mb-2 select-none pointer-events-none" 
           />
           <p className="serif select-none text-center text-[11vw] leading-none tracking-tight text-ink/10">
             TechFoundry

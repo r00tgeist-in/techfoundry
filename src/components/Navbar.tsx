@@ -37,7 +37,7 @@ export default function Navbar() {
             <img 
               src="/images/techfoundry-logo.png" 
               alt="TechFoundry Logo" 
-              className="tf-logo h-7 w-auto object-contain opacity-95 group-hover:opacity-100 transition-opacity" 
+              className="tf-logo h-9 md:h-10 w-auto object-contain opacity-95 group-hover:opacity-100 transition-opacity" 
             />
             <span className="serif text-xl text-ink md:text-2xl font-normal tracking-tight">
               TechFoundry
