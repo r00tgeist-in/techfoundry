@@ -13,7 +13,42 @@ const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-unsa
 const server = await preview({ preview: { host: '127.0.0.1', port: 0 } })
 const url = server.resolvedUrls.local[0]
 try {
+  // Exercise the low-power defaults before enabling any live rendering.
+  const low = await browser.newPage({viewport:{width:1366,height:768}})
+  const cdp = await low.context().newCDPSession(low)
+  await cdp.send('Emulation.setHardwareConcurrencyOverride', {hardwareConcurrency: 2})
+  await cdp.send('Emulation.setCPUThrottlingRate', {rate: 4})
+  const scripts = []
+  low.on('request', request => {
+    if (request.resourceType() === 'script') scripts.push(request.url())
+  })
+  await low.goto(url)
+  await low.getByRole('button', {name:'Enable 3D'}).waitFor()
+  for (const index of [0,1,2]) {
+    if (index) await low.getByRole('button',{name:'Next view'}).click()
+    const image = low.locator('.art img')
+    await image.evaluate(img => img.decode())
+    assert.equal(await image.getAttribute('src'), '/processor-' + index + '.webp')
+  }
+  assert.ok(!scripts.some(s => /\/(three-core|sculpture|motion)-/.test(s)), 'Unexpected startup work')
+  await low.getByRole('button', {name:'Enable 3D'}).click()
+  await low.getByRole('button', {name:'Resume rotation'}).waitFor()
+  const lowModel = low.locator('canvas:visible')
+  await low.waitForFunction(() => document.querySelector('canvas').width > 300)
+  assert.ok(await lowModel.evaluate(c => Math.max(c.width,c.height) <= 512))
+  const paused = await lowModel.screenshot()
+  await low.waitForTimeout(400)
+  assert.ok(paused.equals(await lowModel.screenshot()), 'Low-power model should start paused')
+  await lowModel.press('ArrowLeft')
+  assert.ok(!paused.equals(await lowModel.screenshot()), 'Low-power model should respond to input')
+  await low.close()
+  console.log('Low-power startup, all views and interactive 3D passed')
+
   const page = await browser.newPage({ reducedMotion: 'reduce' })
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'hardwareConcurrency', {value:8})
+    Object.defineProperty(navigator, 'deviceMemory', {value:8})
+  })
   const errors = []
   page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()) })
   page.on('pageerror', e => errors.push(e.message))
