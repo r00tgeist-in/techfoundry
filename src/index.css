@@ -174,7 +174,6 @@ small { font-size: 14px; letter-spacing: -.02em }
 .model-name { font-size: clamp(21px,2vw,42px); letter-spacing: -.055em }
 .instrument div { display: flex; align-items: center; justify-content: flex-end; gap: 8px; color: #555 }
 .instrument button { font: inherit; font-weight: 750; cursor: pointer; padding: 0; height: 40px; width: 32px; border: 0; background: none; color: var(--blue) }
-.instrument .enable-model { width: auto; font-weight: 600; text-decoration: underline; text-underline-offset: 4px }
 .directory li { transition: color .25s, padding-left .3s }
 .directory li:hover { padding-left: 12px; color: var(--blue) }
 .brand:hover svg { color: #001c72 }

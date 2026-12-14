@@ -45,11 +45,11 @@ function finish(color: string, polish: number) {
   })
 }
 
-function engraving(lightweight: boolean) {
+function engraving() {
   const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = lightweight ? 512 : 1024
+  canvas.width = canvas.height = 1536
   const ctx = canvas.getContext('2d')!
-  ctx.scale(canvas.width / 1024, canvas.height / 1024)
+  ctx.scale(1.5,1.5)
   ctx.save()
   ctx.translate(512,478)
   ctx.scale(.71,.71)
@@ -78,14 +78,14 @@ function engraving(lightweight: boolean) {
   ctx.fillText('INDIA',879,941)
   const map = new CanvasTexture(canvas)
   map.colorSpace = SRGBColorSpace
-  map.anisotropy = lightweight ? 1 : 4
+  map.anisotropy = 4
   const decal = new Mesh(new PlaneGeometry(3.61,3.61), new MeshBasicMaterial({map,transparent:true,depthWrite:false}))
   decal.rotation.x = -Math.PI/2
   decal.position.y = .155
   return decal
 }
 
-export function processor(lightweight: boolean) {
+export function processor() {
   const body = new Group()
   const lid = new Group(), core = new Group(), board = new Group(), socket = new Group()
   body.add(lid,core,board,socket)
@@ -96,7 +96,7 @@ export function processor(lightweight: boolean) {
   const blue = finish('#002be6',.25)
   const alloy = finish('#d5b377',.55)
   function plate(parent: Group, width: number, height: number, y: number, material: ShaderMaterial, radius=.045) {
-    const part = new Mesh(new RoundedBoxGeometry(width,height,width,lightweight ? 1 : 3,radius),material)
+    const part = new Mesh(new RoundedBoxGeometry(width,height,width,4,radius),material)
     part.position.y = y
     parent.add(part)
   }
@@ -123,7 +123,7 @@ export function processor(lightweight: boolean) {
   plate(lid,3.72,.065,-.1,edge,.03)
   plate(lid,3.6,.085,-.17,carbon)
   plate(lid,3.38,.043,-.22,graphite)
-  lid.add(engraving(lightweight))
+  lid.add(engraving())
   repeat(lid,new BoxGeometry(.045,.075,.015),carbon,4*18,
     (item,i)=>perimeter(item,i,18,1.842,.013,.095))
 
@@ -154,7 +154,7 @@ export function processor(lightweight: boolean) {
   plate(socket,4,.04,.083,silver)
   plate(socket,3.82,.13,-.132,carbon)
   plate(socket,3.76,.04,-.198,graphite)
-  repeat(socket,new CylinderGeometry(.033,.024,.26,lightweight ? 5 : 8),alloy,23*23,(item,i)=>
+  repeat(socket,new CylinderGeometry(.033,.024,.26,8),alloy,23*23,(item,i)=>
     item.position.set((i%23-11)*.151,-.34,(Math.floor(i/23)-11)*.151))
   repeat(socket,new BoxGeometry(.052,.162,.045),silver,4*38,
     (item,i)=>perimeter(item,i,38,1.971,-.012,.095))

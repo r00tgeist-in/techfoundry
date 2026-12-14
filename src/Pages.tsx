@@ -37,7 +37,7 @@ function Home() {
     </section>
     <section className="panel night" id="team">
       <div className="bar"><h2>Cybersecurity</h2><span>03 / CTF</span></div>
-      <img decoding="async" className="ghost" src="/r00tgeist.png" alt="r00tgeist" loading="lazy"/>
+      <img className="ghost" src="/r00tgeist.png" alt="r00tgeist" loading="lazy"/>
       <div className="bar"><p className="lead">r00tgeist is our only Capture the Flag team. Students work together to solve cybersecurity puzzles, from decoding messages to examining digital evidence.</p>
       <a className="jump" href="/r00tgeist/">Meet r00tgeist</a></div>
     </section>
@@ -87,7 +87,7 @@ function Work() {
     <section className="panel">
       <h2>Our practice</h2>
       <div className="split">
-        <div><h3>Practice.</h3><img loading="lazy" decoding="async" className="study" src="/processor-0.webp" alt="A 3D processor concept with the TechFoundry mark"/></div>
+        <div><h3>Practice.</h3><img className="study" src="/processor-0.webp" alt="A 3D processor concept with the TechFoundry mark"/></div>
         <Practice />
       </div>
     </section>
@@ -95,7 +95,7 @@ function Work() {
       <h2>Creative computing</h2>
       <div className="split">
         <div><h3>Inside the<br/>model.</h3><p>The processor on our homepage is an interactive illustration built in Three.js. Switch to the layers view to separate the metal cover, silicon tiles, circuit board and socket. Rotate the model to see how the parts fit together.</p><a className="jump" href="/">Explore the model</a></div>
-        <img loading="lazy" decoding="async" className="study" src="/processor-1.webp" alt="An exploded view of the processor concept"/>
+        <img className="study" src="/processor-1.webp" alt="An exploded view of the processor concept"/>
       </div>
     </section>
   </>)
@@ -117,7 +117,7 @@ function Crew() {
   return (<>
     <section className="panel night">
       <h2>TechFoundry / Cybersecurity</h2>
-      <h1><img decoding="async" className="ghost" src="/r00tgeist.png" alt="r00tgeist"/></h1>
+      <h1><img className="ghost" src="/r00tgeist.png" alt="r00tgeist"/></h1>
       <p className="lead">r00tgeist is TechFoundry’s student cybersecurity team. In a Capture the Flag competition, teammates solve challenges to uncover hidden strings called flags.</p>
       <div className="bar"><a className="jump" href="https://r00tgeist.techfoundry.in/">Visit r00tgeist</a><a className="jump" href="/contact/?topic=r00tgeist">Contact the team</a></div>
     </section>
@@ -206,3 +206,4 @@ export const routes = [
   { path: "/r00tgeist/", title: "r00tgeist — TechFoundry", description: "The student cybersecurity team at TechFoundry and its Capture the Flag practice.", Page: Crew },
   { path: "/contact/", title: "Contact — TechFoundry", description: "Contact TechFoundry in India about collaboration, partnerships, sponsorships or r00tgeist.", Page: Contact },
 ]
+
