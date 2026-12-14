@@ -1,75 +1,64 @@
-import { useEffect } from "react";
-import Lenis from "lenis";
-import { AnimatePresence, motion } from "framer-motion";
-import { scrollBus } from "./lib/scroll";
-import { NavContext, useRouter } from "./lib/router";
-import { useAnimatedTitle } from "./hooks/useAnimatedTitle";
-import Cursor from "./components/Cursor";
-import RightClickMenu from "./components/RightClickMenu";
-import Navbar from "./components/Navbar";
-import Footer from "./components/Footer";
-import Home from "./pages/Home";
-import About from "./pages/About";
-import Projects from "./pages/Projects";
-import Contact from "./pages/Contact";
+import { useEffect, useRef, useState } from 'react'
+import { Brand } from './Brand'
+import { routes, Footer } from './Pages'
 
-export default function App() {
-  const nav = useRouter();
-  useAnimatedTitle(nav.route);
+const links = ['Index', 'Collective', 'Work', 'People', 'r00tgeist']
 
+function Header({ path }: { path: string }) {
+  const [open, setOpen] = useState(false)
+
+  const button = useRef<HTMLButtonElement>(null)
   useEffect(() => {
-    const isTouchDevice = typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches;
-    const lenis = new Lenis({ 
-      lerp: isTouchDevice ? 0.12 : 0.09, 
-      wheelMultiplier: 1.05,
-      touchMultiplier: 1.0,
-      syncTouch: false,
-    });
-    scrollBus.lenis = lenis;
-    let raf = 0;
-    const loop = (t: number) => {
-      lenis.raf(t);
-      raf = requestAnimationFrame(loop);
-    };
-    raf = requestAnimationFrame(loop);
+
+    const close = () => setOpen(false)
+    function escape(event: KeyboardEvent) {
+      if (open && event.key === 'Escape') {
+        close()
+        button.current?.focus()
+      }
+    }
+    function outside(event: PointerEvent) {
+      if (event.target instanceof Element && !event.target.closest("header")) close()
+    }
+    document.addEventListener("pointerdown", outside)
+    window.addEventListener('keydown', escape)
+    window.addEventListener('pageshow', close)
     return () => {
-      cancelAnimationFrame(raf);
-      lenis.destroy();
-      scrollBus.lenis = null;
-    };
-  }, []);
+      document.removeEventListener("pointerdown", outside)
+      window.removeEventListener('keydown', escape)
+      window.removeEventListener('pageshow', close)
+    }
+  }, [open])
+  return <header id="top" onBlur={e => {
+    if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false)
+  }}>
+    <Brand/>
+    <button ref={button} aria-controls="navigation" aria-expanded={open}
+      className="toggle"
+      onPointerUp={e => { if (e.pointerType === "touch") setOpen(value => !value) }}
+      onClick={e => {
+        if ((e.nativeEvent as PointerEvent).pointerType !== "touch") setOpen(value => !value)
+      }}>{open ? 'Close' : 'Menu'}</button>
+    <nav onClick={() => setOpen(false)} id="navigation" className={open ? 'open' : ''} aria-label="Main">
+      {links.map((label, i) => <a href={routes[i].path} key={label} className="page"
+        aria-current={routes[i].path === path ? 'page' : undefined}>{label}</a>)}
+    </nav>
+    <a className="pill" href="/contact/">Get in touch <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+  </header>
+}
 
-  useEffect(() => {
-    scrollBus.lenis?.scrollTo(0, { immediate: true });
-    window.scrollTo(0, 0);
-  }, [nav.route]);
-
-  return (
-    <NavContext.Provider value={nav}>
-      <div className="relative min-h-screen bg-transparent text-ink selection:bg-ink selection:text-paper">
-        <Cursor />
-        <RightClickMenu />
-        <div className="grain-overlay" aria-hidden="true" />
-        <Navbar />
-
-        <AnimatePresence mode="wait">
-          <motion.main
-            key={nav.route}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
-            className="relative z-10"
-          >
-            {nav.route === "/" && <Home />}
-            {nav.route === "/about" && <About />}
-            {nav.route === "/projects" && <Projects />}
-            {nav.route === "/contact" && <Contact />}
-          </motion.main>
-        </AnimatePresence>
-
-        <Footer />
-      </div>
-    </NavContext.Provider>
-  );
+export function App({ path }: { path: string }) {
+  const { Page } = routes.find(route => route.path === path) ?? routes[0]
+  return <>
+    <svg aria-hidden="true" className="symbols">
+      <symbol id="arrow" viewBox="0 0 24 24">
+        <path d="M3 12h18m-8-8 8 8-8 8" fill="none" stroke="currentColor" strokeWidth="1.6"/>
+      </symbol>
+    </svg>
+    <Header key={path} path={path}/>
+    <main tabIndex={-1}><Page/></main>
+    {path === '/contact/'
+      ? <div className="end"><Brand inverse/><a href="/">Return to index →</a></div>
+      : <Footer/>}
+  </>
 }
