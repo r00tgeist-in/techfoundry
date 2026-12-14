@@ -5,22 +5,7 @@ import { App } from './App'
 import { routes } from './Pages'
 import 'lenis/dist/lenis.css'
 import './index.css'
-import { isLowPowerDevice } from './performance'
-
-// Keep page transitions on entry-level devices, but let the browser scroll
-// natively instead of running a smooth-scroll ticker on every frame.
-function initMotion() {
-  if (isLowPowerDevice()) return
-  let active = true
-  let dispose: (() => void) | undefined
-  import('./motion').then(module => {
-    if (active) dispose = module.initMotion()
-  })
-  return () => {
-    active = false
-    dispose?.()
-  }
-}
+import { initMotion } from './motion'
 
 function legacyLink() {
   const route = location.hash.replace(/^#\/?/, '').toLowerCase()

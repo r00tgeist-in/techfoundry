@@ -8,7 +8,7 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           if (id.endsWith('/three/build/three.core.js')) return 'three-core'
-          if (id.includes('/node_modules/gsap/') && !id.endsWith('/ScrollTrigger.js')) return 'gsap'
+          if (id.includes('/node_modules/gsap/')) return 'motion'
         },
       },
     },
