@@ -1,4 +1,5 @@
-const projects = [
+import { Icon } from './assets/icons/Icon'
+export const projects = [
   {
     name: 'straytext',
     description: 'Chat and share files directly between browsers over WebRTC. Message history stays on each device.',
@@ -21,7 +22,7 @@ export function Projects({ compact = false }: { compact?: boolean }) {
           <small aria-hidden="true">0{index + 1}</small>
           <strong>{name}</strong>
           {!compact && <span>{description}</span>}
-          <svg aria-hidden="true"><use href="#arrow"/></svg>
+          <Icon name="arrow"/>
         </a>
       </li>
     ))}

@@ -3,7 +3,7 @@ import {
   Mesh, MeshBasicMaterial, Object3D, PlaneGeometry, ShaderMaterial, SRGBColorSpace,
 } from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import { basePath, accentPath } from './mark'
+import { basePath, accentPath } from './assets/mark'
 
 // Studio reflections in view space. The grain stays fixed to each machined face.
 function finish(color: string, polish: number) {

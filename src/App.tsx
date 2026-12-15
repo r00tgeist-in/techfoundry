@@ -1,5 +1,6 @@
+import { Icon } from './assets/icons/Icon'
 import { useEffect, useRef, useState } from 'react'
-import { Brand } from './Brand'
+import { Brand } from './assets/Brand'
 import { routes, Footer } from './Pages'
 
 const links = ['Index', 'Collective', 'Work', 'People', 'r00tgeist']
@@ -43,22 +44,17 @@ function Header({ path }: { path: string }) {
       {links.map((label, i) => <a href={routes[i].path} key={label} className="page"
         aria-current={routes[i].path === path ? 'page' : undefined}>{label}</a>)}
     </nav>
-    <a className="pill" href="/contact/">Get in touch <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+    <a className="pill" href="/contact/">Get in touch <Icon name="arrow"/></a>
   </header>
 }
 
 export function App({ path }: { path: string }) {
   const { Page } = routes.find(route => route.path === path) ?? routes[0]
   return <>
-    <svg aria-hidden="true" className="symbols">
-      <symbol id="arrow" viewBox="0 0 24 24">
-        <path d="M3 12h18m-8-8 8 8-8 8" fill="none" stroke="currentColor" strokeWidth="1.6"/>
-      </symbol>
-    </svg>
     <Header key={path} path={path}/>
     <main tabIndex={-1}><Page/></main>
     {path === '/contact/'
-      ? <div className="end"><Brand inverse/><a href="/">Return to index →</a></div>
+      ? <div className="end"><Brand inverse/><a href="/">Return to index <Icon name="arrow"/></a></div>
       : <Footer/>}
   </>
 }

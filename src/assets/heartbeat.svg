@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 204 100" aria-hidden="true">
+  <g>
+    <path id="pulse" pathLength="1" stroke-width="1.55" opacity=".82"
+      d="M4 58 Q13 57 22 58 T39 57 C48 57 48 47 54 47 S60 58 69 58 Q74 57 77 62 C84 74 86 56 90 35 S96 4 99 9 C102 13 104 46 107 64 S113 99 117 90 C121 81 121 59 130 58 C137 58 141 41 150 43 S157 59 171 58 Q180 57 188 58 L200 57"/>
+    <use href="#pulse" transform="translate(.4 1.1) skewX(-.9)" opacity=".43"/>
+    <use href="#pulse" transform="translate(-.9 -.8) skewX(1.6)" opacity=".3"/>
+    <path pathLength="1" opacity=".48" stroke-width=".65"
+      d="M5 57 Q24 59 40 56 C48 55 49 46 54 46 Q58 46 61 54 C67 63 74 53 79 64 C88 73 94 -19 100 12 C105 36 110 125 119 81 Q122 58 130 57 C138 57 143 39 151 42 S160 61 175 57 L199 58"/>
+  </g>
+</svg>

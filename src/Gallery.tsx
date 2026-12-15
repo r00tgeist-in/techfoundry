@@ -1,3 +1,4 @@
+import { Icon } from './assets/icons/Icon'
 import { useEffect, useRef, useState } from 'react'
 import type { Sculpture } from './sculpture'
 
@@ -29,7 +30,9 @@ export function Gallery() {
       if (!active) return
       scene.current = createSculpture(element)
       setLive(!!scene.current)
-    }).catch(lost)
+    }).catch(lost).finally(() => {
+      if (active) window.dispatchEvent(new Event('processor-ready'))
+    })
     return () => {
       active = false
       media.removeEventListener('change', update)
@@ -43,7 +46,7 @@ export function Gallery() {
 
   return <>
     <div className="stage">
-      <div className="art" onPointerDown={event => {
+      <div className="art" data-cursor={live ? 'Rotate' : 'Swipe'} onPointerDown={event => {
         drag.current = event.clientX
         event.currentTarget.setPointerCapture(event.pointerId)
       }} onPointerMove={event => {
@@ -69,13 +72,13 @@ export function Gallery() {
       <span className="model-name">{names[index]}</span>
       {live && <div>Drag to rotate
         {!reduced && <button onClick={() => setPaused(!paused)}
-          aria-label={paused ? 'Resume rotation' : 'Pause rotation'}>{paused ? '▶' : 'Ⅱ'}</button>}
+          aria-label={paused ? 'Resume rotation' : 'Pause rotation'}><Icon name={paused ? "play" : "pause"}/></button>}
       </div>}
     </div>
     <div className="controls" role="group" aria-label="Processor views">
       <span aria-live="polite" aria-atomic="true"><b>0{index + 1}</b> / 03</span>
-      <button aria-label="Previous view" onClick={() => step(-1)}><svg aria-hidden="true"><use href="#arrow"/></svg></button>
-      <button aria-label="Next view" onClick={() => step(1)}><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      <button aria-label="Previous view" onClick={() => step(-1)}><Icon name="arrow"/></button>
+      <button aria-label="Next view" onClick={() => step(1)}><Icon name="arrow"/></button>
     </div>
   </>
 }

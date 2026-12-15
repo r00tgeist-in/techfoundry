@@ -23,10 +23,11 @@ export function createSculpture(canvas: HTMLCanvasElement) {
   let last = 0, elapsed = 0
   function draw() {
     const scroll = paused ? 0 : Math.min(1, window.scrollY / innerHeight)
-    const spread = pose.spread + scroll * .48
+    const turn = scroll * scroll * (3 - 2 * scroll)
+    const spread = pose.spread + (1.36 - pose.spread) * Math.sin(Math.PI * turn)
     model.spread(spread)
-    model.body.rotation.set(pose.pitch - scroll * .3 + .075*Math.sin(elapsed*.71),
-      pose.yaw + rotation + .24*Math.sin(elapsed*.48),pose.roll + scroll * .18,'ZXY')
+    model.body.rotation.set(pose.pitch * (1-turn) + .95*turn - .36*Math.sin(Math.PI*turn) + .075*Math.sin(elapsed*.71),
+      pose.yaw + rotation + 2.2*turn + .24*Math.sin(elapsed*.48),pose.roll + turn * .24,'ZXY')
     const half = Math.max(3.18 / aspect, 2.65 + .49*spread)
     camera.left = -half*aspect
     camera.right = half*aspect

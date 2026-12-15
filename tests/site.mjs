@@ -15,9 +15,16 @@ const url = server.resolvedUrls.local[0]
 try {
   const page = await browser.newPage({ reducedMotion: 'reduce' })
   const errors = []
-  page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()) })
+  const emailEndpoint = 'https://api.emailjs.com/api/v1.0/email/send'
+  page.on('console', msg => {
+    if (msg.location().url === emailEndpoint && msg.text().includes('422')) return
+    if (msg.type() === 'error') errors.push(msg.text())
+  })
   page.on('pageerror', e => errors.push(e.message))
-  page.on('response', r => { if (r.status() >= 400) errors.push(r.url()) })
+  page.on('response', r => {
+    if (r.url() === emailEndpoint && r.status() === 422) return
+    if (r.status() >= 400) errors.push(r.url())
+  })
   page.on('requestfailed', r => { if (!r.failure()?.errorText.includes('ABORTED')) errors.push(r.url()) })
   async function checkPortfolios() {
     for (const [name, href] of [['Nilay Mishra','https://nilay.is-a.dev'],['Aaryaman Shrivastav','https://aaryaman.xyz']]) {
@@ -93,17 +100,62 @@ try {
     }
     assert.equal(await page.locator('select').inputValue(),'r00tgeist')
     assert.ok(await page.locator('form').evaluate(form => !form.checkValidity()))
-    await page.fill('[name=sender]', 'Test')
-    await page.fill('[name=email]', 'test@example.com')
+    await page.fill('[name=name]', 'Test')
+    await page.fill('[name=user_email]', 'test@example.com')
     await page.fill('textarea', 'Hello & welcome')
     assert.ok(await page.locator('form').evaluate(form => form.checkValidity()))
     console.log(width + 'x' + height + ' passed')
   }
+  // Exercise the contact form without sending mail to either recipient.
+  const submitted = []
+  let finishRequest
+  const pending = new Promise(resolve => { finishRequest = resolve })
+  await page.route('https://api.emailjs.com/**', async route => {
+    const request = route.request()
+    submitted.push({url:request.url(), method:request.method(), ...request.postDataJSON()})
+    if (submitted.length === 1) await pending
+    await route.fulfill({
+      status: submitted.length === 1 ? 200 : 422,
+      headers: {'Access-Control-Allow-Origin':'*'},
+      body:submitted.length === 1 ? 'OK' : 'Test rejection',
+    })
+  })
+  const submit = page.getByRole('button',{name:'Send message'})
+  const status = page.locator('form [role=status]')
+  await page.fill('[name=name]', '   ')
+  await submit.click()
+  assert.equal(submitted.length,0)
+  await page.fill('[name=name]', ' Test ')
+  await submit.click()
+  await page.getByRole('button',{name:'Sending…'}).waitFor()
+  assert.ok(await page.locator('form button').isDisabled())
+  finishRequest()
+  await status.filter({hasText:'Your message was sent'}).waitFor()
+  assert.equal(submitted.length,1)
+  const {user_id,...request} = submitted[0]
+  assert.ok(user_id)
+  assert.deepEqual(request,{
+    url:'https://api.emailjs.com/api/v1.0/email/send',method:'POST',
+    service_id:'service_nh51hwm',template_id:'template_1et4x9x',
+    template_params:{name:'Test',user_email:'test@example.com',subject:'Test — test@example.com',
+      topic:'r00tgeist',message:'Hello & welcome'}
+  })
+  assert.equal(await page.locator('textarea').inputValue(),'')
+  assert.equal(await page.locator('select').inputValue(),'r00tgeist')
+  await page.fill('[name=name]', 'Test')
+  await page.fill('[name=user_email]', 'test@example.com')
+  await page.fill('textarea', 'Keep my draft')
+  await submit.click()
+  await status.filter({hasText:'confirm delivery'}).waitFor()
+  assert.equal(await page.locator('textarea').inputValue(),'Keep my draft')
+  assert.ok(await submit.isEnabled())
+  console.log('EmailJS mock submission and recovery passed')
   await page.goto(url + '#/projects')
   await page.waitForURL(url + 'projects/')
   await page.emulateMedia({reducedMotion:'no-preference'})
   await page.goto(url)
   await page.locator('canvas:visible').waitFor()
+  await page.locator('#boot').waitFor({state:'detached'})
   await page.getByRole('button',{name:'Pause rotation'}).click()
   const model = page.locator('canvas')
   const before = await model.screenshot()
