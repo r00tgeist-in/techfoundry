@@ -87,14 +87,27 @@ export function initMotion() {
   gsap.registerPlugin(ScrollTrigger)
   const media = gsap.matchMedia()
   media.add('(prefers-reduced-motion: no-preference)', () => {
-    const lenis = new Lenis({ lerp: .105, anchors: true, stopInertiaOnNavigate: true })
+    const home = !!document.querySelector('#index')
+    const pixelsPerSecond = 850
+    const lenis = new Lenis({
+      lerp: .105,
+      anchors: home ? {duration: .9} : true,
+      stopInertiaOnNavigate: true,
+      virtualScroll: ({deltaY, event}) => {
+        if (!home || event.type !== 'wheel' || event.ctrlKey) return true
+        const target = gsap.utils.clamp(0, lenis.limit, lenis.targetScroll + deltaY)
+        lenis.options.duration = Math.abs(target - lenis.animatedScroll) / pixelsPerSecond
+        lenis.options.easing = progress => progress
+        return true
+      },
+    })
 
     const raf = (time: number) => lenis.raf(time * 1000)
     gsap.ticker.add(raf)
     lenis.on('scroll', ScrollTrigger.update)
     gsap.ticker.lagSmoothing(0)
 
-    if (document.querySelector('#index')) homeFilm()
+    if (home) homeFilm()
     else pageReveals()
     const resize = new ResizeObserver(() => ScrollTrigger.refresh())
     resize.observe(document.querySelector('main')!)

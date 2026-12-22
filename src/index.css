@@ -56,6 +56,18 @@ svg { width: 22px; height: 22px }
 header,nav,.controls,.bar { display: flex; align-items: center }
 header,.bar { justify-content: space-between }
 header { height: var(--head); position: relative; z-index: 2 }
+@media (hover:hover) and (pointer:fine) {
+  header {
+    position:sticky;
+    top:0;
+    z-index:9;
+    background:#f9f6f2;
+    transition:transform .35s cubic-bezier(.22,1,.36,1);
+  }
+  header.header-away:not(:focus-within):not(:has(nav.open)) {
+    transform:translateY(-100%);
+  }
+}
 nav { gap: 3vw; position: absolute; left: 50%; transform: translateX(-50%) }
 nav a { min-height: 44px; position: relative }
 nav a::before,h2::before {
