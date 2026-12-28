@@ -17,7 +17,7 @@ Add these to the **Production** environment in Vercel. Use a separate origin, wi
 
 | Variable | Value |
 |---|---|
-| `CONTACT_ORIGIN` | `https://www.techfoundry.in` with no trailing slash. The apex domain redirects to this hostname. |
+| `CONTACT_ORIGIN` | `https://www.techfoundry.in` for self-hosted production, or the exact site origin for staging. Vercel Production accepts only the two official TechFoundry origins. The apex redirects to `www`. |
 | `VITE_TURNSTILE_SITE_KEY` | Optional public override. Production builds default to the existing widget. Use a separate site key for local development or staging. |
 | `TURNSTILE_SECRET_KEY` | Turnstile secret for the same widget. |
 | `UPSTASH_REDIS_REST_URL` | HTTPS REST URL from Upstash. |

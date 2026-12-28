@@ -61,18 +61,19 @@ export function createContactHandler(env, http = fetch) {
     if (request.method !== 'POST') return reply(405,'method',{Allow:'POST'})
     const { CONTACT_ORIGIN, TURNSTILE_SECRET_KEY, UPSTASH_REDIS_REST_URL,
       UPSTASH_REDIS_REST_TOKEN, CONTACT_HASH_SECRET, RESEND_API_KEY } = env
-    if (!CONTACT_ORIGIN || !TURNSTILE_SECRET_KEY || !UPSTASH_REDIS_REST_URL ||
+    const vercelProduction = env.VERCEL_ENV === 'production'
+    if ((!vercelProduction && !CONTACT_ORIGIN) || !TURNSTILE_SECRET_KEY || !UPSTASH_REDIS_REST_URL ||
         !UPSTASH_REDIS_REST_TOKEN || !CONTACT_HASH_SECRET || CONTACT_HASH_SECRET.length < 32 || !RESEND_API_KEY) {
       return reply(503,'unavailable')
     }
     const origin = request.headers.get('origin')
     let configuredOrigin
     try {
-      configuredOrigin = new URL(CONTACT_ORIGIN.trim()).origin
+      if (!vercelProduction) configuredOrigin = new URL(CONTACT_ORIGIN.trim()).origin
     } catch {
       return reply(503,'unavailable')
     }
-    const production = env.VERCEL_ENV === 'production' || productionOrigins.has(configuredOrigin)
+    const production = vercelProduction || productionOrigins.has(configuredOrigin)
     if (!origin || !(production ? productionOrigins.has(origin) :
       origin !== 'null' && origin === configuredOrigin)) return reply(403,'origin')
     if (request.headers.get('content-type')?.split(';')[0].trim() !== 'application/json') return reply(415,'format')

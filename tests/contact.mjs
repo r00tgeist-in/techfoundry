@@ -81,7 +81,11 @@ test('both production hosts work with proofs issued for the submitting host', as
   })
   const { handler } = fixture({ captchaResponse: { success: true, hostname: 'www.techfoundry.in', action: 'contact' } })
   assert.equal((await handler(request())).status, 200)
-  assert.equal((await handler(request(env.CONTACT_ORIGIN))).status, 403)
+  const production = fixture({
+    env: { VERCEL_ENV: 'production', CONTACT_ORIGIN: 'stale value' },
+    captchaResponse: { success: true, hostname: 'www.techfoundry.in', action: 'contact' }
+  })
+  assert.equal((await production.handler(request('https://internal.vercel.example'))).status, 200)
   assert.equal((await fixture().handler(request())).status, 403)
 })
 
