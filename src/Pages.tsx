@@ -2,6 +2,7 @@ import { Icon } from './assets/icons/Icon'
 import { GhostTrace } from './assets/GhostTrace'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { sendEnquiry } from './contact'
+import { Turnstile, turnstileSiteKey, type TurnstileHandle } from './Turnstile'
 import { Brand, Symbol } from './assets/Brand'
 import { Gallery } from './Gallery'
 import { Directory, MemberName } from './Directory'
@@ -152,6 +153,10 @@ function Crew() {
 function Contact() {
   const form = useRef<HTMLFormElement>(null)
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
+  const [token, setToken] = useState('')
+  const turnstile = useRef<TurnstileHandle>(null)
+  const [error, setError] = useState('')
+  const inFlight = useRef(false)
   const sending = status === 'sending'
   useEffect(() => {
     if (new URLSearchParams(location.search).get("topic") === "r00tgeist")
@@ -159,7 +164,7 @@ function Contact() {
   }, [])
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (sending) return
+    if (inFlight.current || !token) return
     const current = event.currentTarget
     const data = new FormData(current)
     for (const key of ['name', 'message']) {
@@ -170,14 +175,28 @@ function Contact() {
         return
       }
     }
+    inFlight.current = true
     setStatus('sending')
     try {
-      await sendEnquiry(data)
+      const response = await sendEnquiry(data, token)
+      if (response !== 200) {
+        setError(response === 429 ? 'Submission limit reached. Please try again later.' :
+          response === 409 ? 'This message was already submitted recently.' :
+          response === 403 ? 'Verification failed. Please complete the new challenge.' :
+          'We couldn’t confirm delivery.')
+        setStatus('error')
+        return
+      }
       current.reset()
       current.querySelector('select')!.value = String(data.get('topic'))
       setStatus('sent')
     } catch {
+      setError('We couldn’t confirm delivery.')
       setStatus('error')
+    } finally {
+      inFlight.current = false
+      setToken('')
+      turnstile.current?.reset()
     }
   }
 
@@ -190,7 +209,7 @@ function Contact() {
           <a className="jump" href="mailto:team@techfoundry.in">team@techfoundry.in<Icon name="external"/></a><br/>
           <a className="jump" href="https://www.instagram.com/wwwtechfoundryin">Instagram<Icon name="external"/></a>
         </div>
-        <form ref={form} method="post" onSubmit={submit} onInput={event=>{
+        <form ref={form} method="post" action="/api/contact" onSubmit={submit} onInput={event=>{
           const field = event.target
           if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) field.setCustomValidity('')
           if (!sending) setStatus('idle')
@@ -199,11 +218,13 @@ function Contact() {
           <label>Your name<input name="name" autoComplete="name" required maxLength={90} disabled={sending}/></label>
           <label>Email address<input name="user_email" type="email" autoComplete="email" required maxLength={160} disabled={sending}/></label>
           <label>Message<textarea name="message" rows={4} required maxLength={1200} disabled={sending}></textarea></label>
-          <button className="pill" type="submit" disabled={sending}>{sending ? 'Sending…' : 'Send message'} <Icon name="arrow"/></button>
+          <div hidden><label>Leave blank<input name="website" tabIndex={-1} autoComplete="off"/></label></div>
+          {turnstileSiteKey && <Turnstile ref={turnstile} onToken={setToken}/>}
+          <button className="pill" type="submit" disabled={sending || !token}>{sending ? 'Sending…' : 'Send message'} <Icon name="arrow"/></button>
           <small role="status">
             {status === 'sent' && 'Thanks for getting in touch. Your message was sent.'}
-            {status === 'error' && <>We couldn’t confirm delivery. Try again or email <a href="mailto:team@techfoundry.in">team@techfoundry.in</a>.</>}
-            {status === 'idle' && 'Your message goes to team@techfoundry.in.'}
+            {status === 'error' && <>{error} You can also email <a href="mailto:team@techfoundry.in">team@techfoundry.in</a>.</>}
+            {status === 'idle' && (turnstileSiteKey ? 'Your message goes to team@techfoundry.in.' : 'The form is unavailable. Please email team@techfoundry.in directly.')}
           </small>
         </form>
       </div>

@@ -6,7 +6,10 @@ const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swi
 const server=await preview({preview:{host:'127.0.0.1',port:0}})
 try {
   // The dev client starts with an empty root, unlike the prerendered preview.
-  const dev=await createServer({cacheDir:'build/test-vite',server:{host:'127.0.0.1',port:0,hmr:false}})
+  const dev=await createServer({
+    cacheDir:'build/test-vite',server:{host:'127.0.0.1',port:0,hmr:false},
+    define:{'import.meta.env.VITE_TURNSTILE_SITE_KEY':JSON.stringify('mock-site-key')}
+  })
   try {
     await dev.listen()
     const page=await browser.newPage({viewport:{width:1280,height:720},reducedMotion:'no-preference'})
@@ -36,6 +39,46 @@ try {
     assert.equal(await page.locator('#team .jump').evaluate(el=>getComputedStyle(el).opacity),'1')
     assert.deepEqual(errors,[])
     console.log('Vite client mount, wheel and wordmark passed')
+    let attempts = 0
+    await page.route('https://challenges.cloudflare.com/turnstile/v0/api.js*', route => route.fulfill({
+      contentType:'text/javascript',
+      body:`let id = 0, callback;
+        window.turnstile = {
+          render(el, options) {
+            if (options.action !== 'contact') throw Error('Wrong widget action');
+            callback = options.callback;
+            callback('mock-token-' + ++id);
+            return 'widget';
+          },
+          reset(widget) {
+            if (widget !== 'widget') throw Error('Wrong widget ID');
+            callback('mock-token-' + ++id);
+          },
+          remove() {}
+        };`
+    }))
+    await page.route('**/api/contact', async route => {
+      const payload = route.request().postDataJSON()
+      attempts++
+      assert.deepEqual(payload,{name:'Test',user_email:'test@example.com',topic:'r00tgeist',
+        website:'',message:'Keep my draft',token:'mock-token-'+attempts})
+      await route.fulfill({status:attempts === 1 ? 429 : 200,json:{ok:attempts === 2}})
+    })
+    await page.goto(dev.resolvedUrls.local[0] + 'contact/?topic=r00tgeist')
+    await page.locator('#boot').waitFor({state:'detached'})
+    await page.getByLabel('Your name').fill('Test')
+    await page.getByLabel('Email address').fill('test@example.com')
+    await page.getByLabel('Message').fill('Keep my draft')
+    const send = page.getByRole('button',{name:'Send message'})
+    await send.click()
+    await page.getByText('Submission limit reached.',{exact:false}).waitFor()
+    assert.equal(await page.getByLabel('Message').inputValue(),'Keep my draft')
+    await send.click()
+    await page.getByText('Your message was sent.',{exact:false}).waitFor()
+    assert.equal(await page.getByLabel('Message').inputValue(),'')
+    assert.equal(attempts,2)
+    assert.deepEqual(errors,[])
+    console.log('Contact widget, retry and form reset passed')
     await page.close()
   } finally {await dev.close()}
   const url=server.resolvedUrls.local[0]

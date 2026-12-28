@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build && vite build --ssr src/prerender.tsx --outDir build/ssr && node build/ssr/prerender.js",
     "preview": "vite preview",
-    "test": "npm run build && node tests/site.mjs && node tests/showcase.mjs && node tests/shortcuts.mjs"
+    "test": "node --test tests/contact.mjs && npm run build && node tests/site.mjs && node tests/showcase.mjs && node tests/shortcuts.mjs"
   },
   "devDependencies": {
     "@types/node": "22.19.17",

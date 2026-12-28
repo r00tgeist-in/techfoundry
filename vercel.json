@@ -1,1 +1,6 @@
-{ "trailingSlash": true }
+{
+  "trailingSlash": true,
+  "functions": {
+    "api/contact.js": { "maxDuration": 15 }
+  }
+}
