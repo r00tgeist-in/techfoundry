@@ -113,12 +113,31 @@ test('only one internal email is sent, even on replay or normalized duplicate', 
     name: 'Changed', user_email: 'VISITOR@example.com',
     message: ' a legitimate ENQUIRY.  Second line. ', token: 'valid2'
   }, '192.0.2.11'), 409)
-  assert.deepEqual(calls.mail, [{
+  assert.equal(calls.mail.length, 1)
+  const { html, ...delivery } = calls.mail[0]
+  assert.match(html, /<h1[^>]*>Collaboration<\/h1>/)
+  assert.match(html, /A visitor/)
+  assert.match(html, /A legitimate enquiry\.<br>Second line\./)
+  assert.deepEqual(delivery, {
     from: 'TechFoundry <notifications@techfoundry.in>', to: ['team@techfoundry.in'],
     reply_to: 'visitor@example.com',
-    subject: 'TechFoundry contact form',
+    subject: 'TechFoundry contact form · Collaboration',
     text: 'Enquiry: Collaboration\nName: A visitor\nEmail: visitor@example.com\n\nA legitimate enquiry.\nSecond line.'
-  }])
+  })
+})
+
+test('visitor content stays text and the reply link preserves literal address characters', async () => {
+  const { send, calls } = fixture()
+  const message = '<img src="x"> & hello\r\n\r\nThanks'
+  const email = 'test+tag%0a@example.com'
+  assert.equal(await send({ name: "O'Brien <b>", message, user_email: email }), 200)
+  const { html, text, reply_to } = calls.mail[0]
+  assert.doesNotMatch(html, /<img|<b>/)
+  assert.ok(html.includes('O&#39;Brien &lt;b&gt;'))
+  assert.ok(html.includes('&lt;img src=&quot;x&quot;&gt; &amp; hello<br><br>Thanks'))
+  assert.ok(html.includes('href="mailto:test%2Btag%250a@example.com"'))
+  assert.equal(reply_to, email)
+  assert.ok(text.endsWith(message))
 })
 
 test('forged tokens, wrong host and wrong action cannot reach Redis or email', async () => {

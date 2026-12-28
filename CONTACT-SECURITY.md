@@ -41,7 +41,7 @@ Only the site key should use the `VITE_` prefix. Never commit credentials. Plain
 |---|---|
 | Old browser-to-EmailJS path | Public IDs let callers reach provider templates without the site. The client now posts to its own server. Remote retirement is required. |
 | `POST /api/contact/` | Requires a bounded JSON request, exact origin, platform-provided IP and a successful Cloudflare Siteverify check for the configured hostname and `contact` action. Cloudflare enforces token expiry and single use. Redis reserves capacity atomically before delivery. |
-| Notification delivery | The sender, recipient and subject are fixed server values. Reply-To uses the validated visitor email, so staff can reply directly from their inbox. No confirmation email is sent. |
+| Notification delivery | The sender and recipient are fixed. Only an allowlisted topic enters the subject. The server renders escaped HTML and a plain-text alternative. Reply-To uses the validated visitor address, whose ownership is unverified. No confirmation email is sent. |
 | Direct email links | Expose the existing team mailbox to ordinary mail. They do not send via the application and are outside the form limits. |
 
 Limits are rolling windows of 3 per IP per 15 minutes, 1 per case-folded email per hour, 10 total per hour and 30 total per 24 hours. Normalized matching messages from the same address and topic are suppressed for 24 hours. Redis stores expiring keyed digests, timestamps and request IDs. Delivery failures retain the reservation because a timeout can occur after the provider accepts a message. If either verification or Redis fails, delivery stops. The server makes no automatic retries and the maximum form volume stays below the documented Resend Free sending quota.

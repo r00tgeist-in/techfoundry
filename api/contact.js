@@ -1,5 +1,6 @@
 import { createHmac, randomUUID } from 'node:crypto'
 import { isIP } from 'node:net'
+import { contactEmail } from '../server/contact-email.js'
 
 // One atomic reservation across all instances, using Redis time for rolling windows.
 const reserve = `
@@ -133,7 +134,8 @@ export function createContactHandler(env, http = fetch) {
         from:'TechFoundry <notifications@techfoundry.in>',
         to:['team@techfoundry.in'],
         reply_to: email,
-        subject:'TechFoundry contact form',
+        subject:'TechFoundry contact form · ' + data.topic,
+        html:contactEmail({ topic:data.topic, name, email, message }),
         text:['Enquiry: ' + data.topic,'Name: ' + name,'Email: ' + email,'',message].join('\n')
       }, {Authorization:'Bearer ' + RESEND_API_KEY, 'Idempotency-Key':'contact/' + fingerprint})
       return delivery.ok ? reply(200) : reply(503,'unavailable')
