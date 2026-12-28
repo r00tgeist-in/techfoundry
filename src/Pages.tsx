@@ -212,7 +212,7 @@ function Contact() {
           <a className="jump" href="mailto:team@techfoundry.in">team@techfoundry.in<Icon name="external"/></a><br/>
           <a className="jump" href="https://www.instagram.com/wwwtechfoundryin">Instagram<Icon name="external"/></a>
         </div>
-        <form ref={form} method="post" action="/api/contact" onSubmit={submit} onInput={event=>{
+        <form ref={form} method="post" action="/api/contact/" onSubmit={submit} onInput={event=>{
           const field = event.target
           if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) field.setCustomValidity('')
           if (!sending) setStatus('idle')

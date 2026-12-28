@@ -116,7 +116,7 @@ try {
   await page.locator('[data-widget-ready=true]').waitFor({state:'attached'})
   assert.equal(await page.locator('form [role=status]').textContent(),'')
   assert.ok(await page.locator('[name=website]').isHidden())
-  assert.equal(await page.locator('form').getAttribute('action'),'/api/contact')
+  assert.equal(await page.locator('form').getAttribute('action'),'/api/contact/')
   await page.goto(url + '#/projects')
   await page.waitForURL(url + 'projects/')
   await page.emulateMedia({reducedMotion:'no-preference'})

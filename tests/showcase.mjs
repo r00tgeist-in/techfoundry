@@ -57,7 +57,7 @@ try {
           remove() {}
         };`
     }))
-    await page.route('**/api/contact', async route => {
+    await page.route('**/api/contact/', async route => {
       const payload = route.request().postDataJSON()
       attempts++
       assert.deepEqual(payload,{name:'Test',user_email:'test@example.com',topic:'r00tgeist',

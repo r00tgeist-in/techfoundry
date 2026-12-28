@@ -65,11 +65,16 @@ export function createContactHandler(env, http = fetch) {
         !UPSTASH_REDIS_REST_TOKEN || !CONTACT_HASH_SECRET || CONTACT_HASH_SECRET.length < 32 || !RESEND_API_KEY) {
       return reply(503,'unavailable')
     }
-    const url = new URL(request.url)
     const origin = request.headers.get('origin')
-    const allowedOrigin = origin === CONTACT_ORIGIN ||
-      (productionOrigins.has(CONTACT_ORIGIN) && productionOrigins.has(origin))
-    if (!allowedOrigin || url.origin !== origin) return reply(403,'origin')
+    let configuredOrigin
+    try {
+      configuredOrigin = new URL(CONTACT_ORIGIN.trim()).origin
+    } catch {
+      return reply(503,'unavailable')
+    }
+    const production = env.VERCEL_ENV === 'production' || productionOrigins.has(configuredOrigin)
+    if (!origin || !(production ? productionOrigins.has(origin) :
+      origin !== 'null' && origin === configuredOrigin)) return reply(403,'origin')
     if (request.headers.get('content-type')?.split(';')[0].trim() !== 'application/json') return reply(415,'format')
     const data = await readBody(request)
     if (!data || Object.keys(data).length !== fields.length ||
@@ -106,7 +111,7 @@ export function createContactHandler(env, http = fetch) {
       if (['internal-error','invalid-input-secret','missing-input-secret','bad-request'].some(code => codes?.includes(code))) {
         return reply(503,'unavailable')
       }
-      if (proof.success !== true || proof.hostname !== url.hostname ||
+      if (proof.success !== true || proof.hostname !== new URL(origin).hostname ||
           proof.action !== 'contact') return reply(403,'verification')
 
       const fingerprint = hash(JSON.stringify([email.toLowerCase(), data.topic,
