@@ -227,7 +227,7 @@ function Contact() {
           <small role="status">
             {status === 'sent' && 'Thanks for getting in touch. Your message was sent.'}
             {status === 'error' && <>{error} You can also email <a href="mailto:team@techfoundry.in">team@techfoundry.in</a>.</>}
-            {status === 'idle' && (turnstileSiteKey ? 'Your message goes to team@techfoundry.in.' : 'The form is unavailable. Please email team@techfoundry.in directly.')}
+            {status === 'idle' && !turnstileSiteKey && 'The form is unavailable. Please use the email link above.'}
           </small>
         </form>
       </div>

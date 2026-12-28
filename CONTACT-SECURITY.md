@@ -6,7 +6,7 @@ In EmailJS, unlink and disable Auto-Reply `template_91m0s2q`. Retire Contact Us 
 
 ## Create free-tier resources
 
-1. Open the existing [Cloudflare Turnstile widget](https://dash.cloudflare.com/?to=/:account/turnstile) with site key `0x4AAAAAAHEDFjRE3fr3wFaM`. Confirm that `techfoundry.in` is an allowed hostname. Store its secret directly in Vercel as `TURNSTILE_SECRET_KEY`.
+1. Open the existing [Cloudflare Turnstile widget](https://dash.cloudflare.com/?to=/:account/turnstile) with site key `0x4AAAAAAHEDFjRE3fr3wFaM`. Confirm that `www.techfoundry.in` is an allowed hostname. Store its secret directly in Vercel as `TURNSTILE_SECRET_KEY`.
 2. Create a dedicated [Upstash Redis Free](https://upstash.com/pricing/redis) database with eviction disabled. Copy the REST URL and read/write REST token. Use a Free account without a credit card. Adding a card can trigger an upgrade.
 3. Create a [Resend Free](https://resend.com/pricing) account. Verify `techfoundry.in` using the sending DNS records shown by Resend. Keep the existing inbox and inbound DNS configuration. Create a sending-only API key restricted to that domain. The form sends from `notifications@techfoundry.in` to `team@techfoundry.in`. Do not enroll in a paid trial, add a card, or enable usage-based billing. [Resend Free terms](https://resend.com/legal/terms-of-service)
 4. Use the existing Vercel project only if it is on an eligible no-charge plan. Hobby is restricted to personal or noncommercial use. Do not upgrade or enable priced WAF features to deploy this patch. If the project is ineligible, leave the legacy form disabled until you have a no-charge host and adapt the trusted ingress IP handling to that host. [Vercel Hobby terms](https://vercel.com/legal/terms)
@@ -17,7 +17,7 @@ Add these to the **Production** environment in Vercel. Use a separate origin, wi
 
 | Variable | Value |
 |---|---|
-| `CONTACT_ORIGIN` | `https://techfoundry.in` with no trailing slash. Redirect alternate domains to the canonical site. |
+| `CONTACT_ORIGIN` | `https://www.techfoundry.in` with no trailing slash. The apex domain redirects to this hostname. |
 | `VITE_TURNSTILE_SITE_KEY` | Optional public override. Production builds default to the existing widget. Use a separate site key for local development or staging. |
 | `TURNSTILE_SECRET_KEY` | Turnstile secret for the same widget. |
 | `UPSTASH_REDIS_REST_URL` | HTTPS REST URL from Upstash. |
