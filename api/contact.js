@@ -22,6 +22,7 @@ return 0
 const topics = new Set(['Collaboration', 'Partnerships', 'Sponsorships', 'r00tgeist', 'General enquiry'])
 const mailbox = /^[a-z0-9_+%-]+(?:\.[a-z0-9_+%-]+)*@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i
 const maxBytes = 8192
+const productionOrigins = new Set(['https://techfoundry.in', 'https://www.techfoundry.in'])
 const fields = ['name', 'user_email', 'topic', 'message', 'website', 'token']
 const headerControls = /[\p{C}\p{Zl}\p{Zp}]/u
 
@@ -64,8 +65,11 @@ export function createContactHandler(env, http = fetch) {
         !UPSTASH_REDIS_REST_TOKEN || !CONTACT_HASH_SECRET || CONTACT_HASH_SECRET.length < 32 || !RESEND_API_KEY) {
       return reply(503,'unavailable')
     }
-    if (request.headers.get('origin') !== CONTACT_ORIGIN ||
-        new URL(request.url).origin !== CONTACT_ORIGIN) return reply(403,'origin')
+    const url = new URL(request.url)
+    const origin = request.headers.get('origin')
+    const allowedOrigin = origin === CONTACT_ORIGIN ||
+      (productionOrigins.has(CONTACT_ORIGIN) && productionOrigins.has(origin))
+    if (!allowedOrigin || url.origin !== origin) return reply(403,'origin')
     if (request.headers.get('content-type')?.split(';')[0].trim() !== 'application/json') return reply(415,'format')
     const data = await readBody(request)
     if (!data || Object.keys(data).length !== fields.length ||
@@ -102,7 +106,7 @@ export function createContactHandler(env, http = fetch) {
       if (['internal-error','invalid-input-secret','missing-input-secret','bad-request'].some(code => codes?.includes(code))) {
         return reply(503,'unavailable')
       }
-      if (proof.success !== true || proof.hostname !== new URL(CONTACT_ORIGIN).hostname ||
+      if (proof.success !== true || proof.hostname !== url.hostname ||
           proof.action !== 'contact') return reply(403,'verification')
 
       const fingerprint = hash(JSON.stringify([email.toLowerCase(), data.topic,

@@ -183,7 +183,7 @@ function Contact() {
         setError(response.status === 429 ? 'Submission limit reached. Please try again later.' :
           response.status === 409 ? 'This message was already submitted recently.' :
           response.status === 403 && response.error === 'origin' ?
-            'This preview can’t submit the form. Please use the contact form on techfoundry.in.' :
+            'The server rejected this site address. Please try again later.' :
           response.status === 403 && response.error === 'verification' ?
             'The previous verification was rejected. When the widget shows Success again, click Send message to retry.' :
           'We couldn’t confirm delivery.')
