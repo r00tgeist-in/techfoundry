@@ -179,10 +179,13 @@ function Contact() {
     setStatus('sending')
     try {
       const response = await sendEnquiry(data, token)
-      if (response !== 200) {
-        setError(response === 429 ? 'Submission limit reached. Please try again later.' :
-          response === 409 ? 'This message was already submitted recently.' :
-          response === 403 ? 'Verification failed. Please complete the new challenge.' :
+      if (!response.ok) {
+        setError(response.status === 429 ? 'Submission limit reached. Please try again later.' :
+          response.status === 409 ? 'This message was already submitted recently.' :
+          response.status === 403 && response.error === 'origin' ?
+            'This preview can’t submit the form. Please use the contact form on techfoundry.in.' :
+          response.status === 403 && response.error === 'verification' ?
+            'The previous verification was rejected. When the widget shows Success again, click Send message to retry.' :
           'We couldn’t confirm delivery.')
         setStatus('error')
         return
