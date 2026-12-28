@@ -72,6 +72,19 @@ function fixture(options = {}) {
   return { send, handler, calls, advance: ms => { now += ms } }
 }
 
+test('both production hosts work with proofs issued for the submitting host', async () => {
+  const origin = 'https://www.techfoundry.in'
+  const request = (host = origin) => new Request(host + '/api/contact', {
+    method: 'POST',
+    headers: { origin, 'content-type': 'application/json', 'x-forwarded-for': '192.0.2.10' },
+    body: JSON.stringify(good)
+  })
+  const { handler } = fixture({ captchaResponse: { success: true, hostname: 'www.techfoundry.in', action: 'contact' } })
+  assert.equal((await handler(request())).status, 200)
+  assert.equal((await handler(request(env.CONTACT_ORIGIN))).status, 403)
+  assert.equal((await fixture().handler(request())).status, 403)
+})
+
 test('method, origin, honeypot, schema, size and unsafe headers fail before provider calls', async () => {
   const { send, handler, calls } = fixture()
   assert.equal((await handler(new Request(env.CONTACT_ORIGIN))).status, 405)
