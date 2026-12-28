@@ -7,7 +7,7 @@ type Widget = {
 }
 let ready: Promise<Widget> | undefined
 export const turnstileSiteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY ||
-  (import.meta.env.PROD ? '0x4AAAAAAHEDFjRE3fr3wFaM' : undefined)
+  '0x4AAAAAAHEDFjRE3fr3wFaM'
 
 function loadWidget() {
   ready ??= new Promise<Widget>((resolve, reject) => {
@@ -53,7 +53,7 @@ export function Turnstile({onToken, ref}: {onToken: (token: string) => void, ref
     loadWidget().then(api => {
       if (disposed || !mount.current) return
       const id = api.render(mount.current, {
-        sitekey:turnstileSiteKey, action:'contact', appearance:'interaction-only',
+        sitekey:turnstileSiteKey, action:'contact', appearance:'always',
         size:'flexible', 'response-field':false,
         callback:(token: string) => {
           if (disposed) return

@@ -18,7 +18,7 @@ try {
     contentType:'text/javascript',
     body:`window.turnstile = {
       render(el, options) {
-        if (options.sitekey !== '0x4AAAAAAHEDFjRE3fr3wFaM' || options.action !== 'contact') {
+        if (options.sitekey !== '0x4AAAAAAHEDFjRE3fr3wFaM' || options.action !== 'contact' || options.appearance !== 'always') {
           throw Error('Incorrect production widget');
         }
         el.dataset.widgetReady = 'true';
