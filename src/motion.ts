@@ -88,18 +88,10 @@ export function initMotion() {
   const media = gsap.matchMedia()
   media.add('(prefers-reduced-motion: no-preference)', () => {
     const home = !!document.querySelector('#index')
-    const pixelsPerSecond = 850
     const lenis = new Lenis({
       lerp: .105,
       anchors: home ? {duration: .9} : true,
       stopInertiaOnNavigate: true,
-      virtualScroll: ({deltaY, event}) => {
-        if (!home || event.type !== 'wheel' || event.ctrlKey) return true
-        const target = gsap.utils.clamp(0, lenis.limit, lenis.targetScroll + deltaY)
-        lenis.options.duration = Math.abs(target - lenis.animatedScroll) / pixelsPerSecond
-        lenis.options.easing = progress => progress
-        return true
-      },
     })
 
     const raf = (time: number) => lenis.raf(time * 1000)
